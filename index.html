@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVerse</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#0a0e27;--bg-secondary:#151b3d;--bg-card:#1a2151;
+  --accent-primary:#00d9ff;--accent-secondary:#7b2cbf;--accent-gold:#ffd700;
+  --text-primary:#fff;--text-secondary:#a0aec0;--border-color:#2d3561;
+  --common:#9ca3af;--uncommon:#4ade80;--rare:#3b82f6;
+  --epic:#a855f7;--legendary:#f59e0b;--mythic:#ef4444;
+}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg-primary);color:var(--text-primary);overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 50%,rgba(123,44,191,.15),transparent 50%),radial-gradient(circle at 80% 50%,rgba(0,217,255,.15),transparent 50%);pointer-events:none;z-index:0}
+.container{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:20px}
+
+/* ── Header ── */
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:2px solid var(--border-color);margin-bottom:24px;animation:slideDown .6s ease-out}
+@keyframes slideDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+.logo{font-family:'Orbitron',sans-serif;font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.user-info{display:flex;align-items:center;gap:18px;background:var(--bg-secondary);padding:10px 20px;border-radius:50px;border:2px solid var(--border-color);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.currency{display:flex;align-items:center;gap:6px;font-size:1.2rem;font-weight:700;color:var(--accent-gold)}
+.user-id{font-size:.82rem;color:var(--text-secondary)}
+.username{font-size:1rem;font-weight:700;color:var(--accent-primary)}
+
+/* ── Nav ── */
+nav{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap;animation:fadeIn .8s ease-out .2s both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.nav-btn{flex:1;min-width:72px;padding:12px 14px;font-family:'Orbitron',sans-serif;font-size:.88rem;font-weight:700;background:var(--bg-secondary);color:#fff;border:2px solid var(--border-color);border-radius:12px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.nav-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,217,255,.2),transparent);transition:left .5s}
+.nav-btn:hover::before{left:100%}
+.nav-btn:hover{border-color:var(--accent-primary);box-shadow:0 0 18px rgba(0,217,255,.3);transform:translateY(-2px)}
+.nav-btn.active{background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));border-color:var(--accent-primary);box-shadow:0 6px 22px rgba(0,217,255,.4)}
+
+/* ── Pages ── */
+.page{display:none;animation:pageIn .5s ease-out}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+
+/* ── Games page ── */
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.game-card{background:var(--bg-card);border:2px solid var(--border-color);border-radius:16px;padding:26px;cursor:pointer;transition:all .4s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.game-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,217,255,.1),transparent 70%);opacity:0;transition:opacity .4s}
+.game-card:hover::before{opacity:1}
+.game-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--accent-primary);box-shadow:0 10px 36px rgba(0,217,255,.3)}
+.game-title{font-family:'Orbitron',sans-serif;font-size:1.7rem;font-weight:900;margin-bottom:10px;background:linear-gradient(135deg,var(--accent-primary),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.game-info{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.game-reward{font-size:1.05rem;color:var(--accent-gold);font-weight:700}
+.game-difficulty{font-size:.9rem;color:var(--text-secondary)}
+
+/* ── INDEX card grid ── 2 kolom, kartu bergaya */
+.index-card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+.card-visual{background:linear-gradient(160deg,#1a2458 0%,#111838 100%);border:2px solid var(--border-color);border-radius:14px;overflow:hidden;position:relative;transition:all .28s;cursor:default;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.card-visual:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 8px 28px rgba(0,0,0,.55)}
+/* rarity glow border on hover */
+.card-visual.common:hover{border-color:var(--common)}
+.card-visual.uncommon:hover{border-color:var(--uncommon)}
+.card-visual.rare:hover{border-color:var(--rare)}
+.card-visual.epic:hover{border-color:var(--epic)}
+.card-visual.legendary:hover{border-color:var(--legendary)}
+.card-visual.mythic:hover{border-color:var(--mythic)}
+
+.card-topbar{height:5px}
+.card-topbar.common{background:var(--common)}
+.card-topbar.uncommon{background:var(--uncommon)}
+.card-topbar.rare{background:var(--rare)}
+.card-topbar.epic{background:var(--epic)}
+.card-topbar.legendary{background:linear-gradient(90deg,var(--legendary),#fff7a0,var(--legendary))}
+.card-topbar.mythic{background:linear-gradient(90deg,var(--mythic),#ff9a9a,var(--mythic))}
+
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:8px 11px 2px}
+.card-head .cname{font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-head .ccount{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:9px;padding:1px 7px;font-size:.75rem;color:var(--text-secondary)}
+
+.card-art-box{margin:4px 10px;height:82px;border-radius:7px;border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(0,0,0,.35),rgba(25,35,70,.7));position:relative;overflow:hidden}
+.card-art-box svg{width:44px;height:44px}
+/* subtle shimmer */
+.card-art-box::after{content:'';position:absolute;top:-60%;left:-60%;width:40%;height:220%;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);animation:shimmer 3.5s infinite linear}
+@keyframes shimmer{to{left:160%}}
+
+.card-foot{padding:5px 11px 9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.card-foot .crarity{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:2px 7px;border-radius:4px}
+.card-foot .cvalue{font-size:.88rem;color:var(--accent-gold);font-weight:700}
+.card-foot .sell-btn{padding:3px 9px;font-size:.72rem;font-weight:700;background:var(--accent-gold);color:var(--bg-primary);border:none;border-radius:4px;cursor:pointer;transition:all .2s}
+.card-foot .sell-btn:hover{transform:scale(1.1);box-shadow:0 2px 8px rgba(255,215,0,.4)}
+
+.rarity-common{background:var(--common);color:#1f2937}
+.rarity-uncommon{background:var(--uncommon);color:#064e3b}
+.rarity-rare{background:var(--rare);color:#fff}
+.rarity-epic{background:var(--epic);color:#fff}
+.rarity-legendary{background:var(--legendary);color:#fff}
+.rarity-mythic{background:var(--mythic);color:#fff}
+
+/* ── Game board ── */
+.game-container{max-width:800px;margin:0 auto}
+.game-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;padding:16px 20px;background:var(--bg-secondary);border-radius:12px;border:2px solid var(--border-color)}
+.back-btn{padding:10px 20px;font-family:'Orbitron',sans-serif;font-weight:700;background:var(--bg-card);color:#fff;border:2px solid var(--border-color);border-radius:8px;cursor:pointer;transition:all .3s}
+.back-btn:hover{border-color:var(--accent-primary);box-shadow:0 0 14px rgba(0,217,255,.3)}
+
+/* ── TTT ── */
+.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:380px;margin:0 auto}
+.ttt-cell{aspect-ratio:1;background:var(--bg-card);border:3px solid var(--border-color);border-radius:12px;font-size:2.8rem;font-family:'Orbitron',sans-serif;font-weight:900;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;color:#fff}
+.ttt-cell:hover:not(.filled){background:var(--bg-secondary);border-color:var(--accent-primary);transform:scale(1.05)}
+.ttt-cell.filled{cursor:not-allowed}
+.ttt-cell.x{color:var(--accent-primary)}
+.ttt-cell.o{color:var(--accent-secondary)}
+.round-bar{text-align:center;margin-bottom:16px;font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;color:var(--accent-gold)}
+
+/* ── Chess ── */
+.chess-board{display:grid;grid-template-columns:repeat(8,1fr);max-width:560px;margin:0 auto;border:4px solid var(--accent-primary);border-radius:8px;overflow:hidden}
+.chess-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2.2rem;cursor:pointer;transition:all .15s;position:relative}
+.chess-cell.light{background:#f0d9b5}
+.chess-cell.dark{background:#b58863}
+.chess-cell:hover{opacity:.75}
+.chess-cell.selected{box-shadow:inset 0 0 0 4px var(--accent-primary)}
+.chess-cell.valid-move::after{content:'';position:absolute;width:32%;height:32%;background:rgba(0,217,255,.55);border-radius:50%;pointer-events:none}
+
+/* ── Sudoku ── */
+.sudoku-board{display:grid;grid-template-columns:repeat(9,1fr);max-width:500px;margin:0 auto;border:4px solid var(--accent-primary);border-radius:8px;overflow:hidden}
+.sudoku-cell{aspect-ratio:1;background:var(--bg-card);border:1px solid var(--border-color);font-size:1.3rem;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;color:#fff}
+.sudoku-cell:nth-child(3n):not(:nth-child(9n)){border-right:3px solid var(--accent-primary)}
+.sudoku-cell:nth-child(n+19):nth-child(-n+27),.sudoku-cell:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid var(--accent-primary)}
+.sudoku-cell.given{background:var(--bg-secondary);color:var(--accent-gold);cursor:not-allowed}
+.sudoku-cell:hover:not(.given){background:var(--bg-secondary)}
+.sudoku-cell.selected{background:rgba(0,217,255,.22)}
+.sudoku-cell.error{background:rgba(239,68,68,.35);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.sudoku-controls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px;max-width:500px;margin-left:auto;margin-right:auto}
+.sudoku-num{padding:13px;background:var(--bg-card);border:2px solid var(--border-color);border-radius:8px;font-size:1.35rem;font-weight:700;cursor:pointer;transition:all .25s;color:#fff}
+.sudoku-num:hover{background:var(--bg-secondary);border-color:var(--accent-primary);transform:scale(1.06)}
+
+/* ── Modal ── */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:var(--bg-secondary);border:3px solid var(--accent-primary);border-radius:20px;padding:36px 30px;max-width:480px;width:92%;text-align:center;animation:scaleIn .4s cubic-bezier(.68,-.55,.265,1.55);box-shadow:0 20px 60px rgba(0,217,255,.4);max-height:90vh;overflow-y:auto}
+@keyframes scaleIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;margin-bottom:16px;color:var(--accent-primary)}
+.reward-card{background:var(--bg-card);border:3px solid;border-radius:16px;padding:26px;margin:18px 0}
+.reward-card-name{font-family:'Orbitron',sans-serif;font-size:1.7rem;font-weight:900;margin:12px 0}
+.close-modal-btn{padding:13px 36px;margin-top:16px;font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));color:#fff;border:none;border-radius:12px;cursor:pointer;transition:all .3s}
+.close-modal-btn:hover{transform:scale(1.05);box-shadow:0 8px 22px rgba(0,217,255,.5)}
+
+/* ── Auction ── */
+.auction-input{flex:1;min-width:180px;padding:13px;background:var(--bg-card);border:2px solid var(--border-color);border-radius:8px;color:#fff;font-size:1rem;font-family:'Rajdhani',sans-serif}
+.auction-btn{padding:13px 26px;font-family:'Orbitron',sans-serif;font-weight:700;background:var(--accent-primary);color:var(--bg-primary);border:none;border-radius:8px;cursor:pointer;transition:all .3s}
+.auction-btn:hover{transform:scale(1.05);box-shadow:0 5px 18px rgba(0,217,255,.4)}
+.auction-item{background:var(--bg-card);border:2px solid var(--border-color);border-radius:12px;padding:18px;text-align:center;transition:all .3s;position:relative;overflow:hidden}
+.auction-item:hover{transform:translateY(-4px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.auction-timer{font-size:.85rem;color:var(--accent-primary);font-weight:700;margin-top:6px}
+.auction-current-bid{font-size:1.1rem;color:var(--accent-gold);font-weight:700;margin:8px 0}
+.auction-bidder{font-size:.82rem;color:var(--text-secondary)}
+.bid-btn{width:100%;padding:9px;margin-top:8px;font-size:.9rem;font-weight:700;background:var(--accent-primary);color:var(--bg-primary);border:none;border-radius:6px;cursor:pointer;transition:all .25s}
+.bid-btn:hover{transform:scale(1.03);box-shadow:0 3px 12px rgba(0,217,255,.4)}
+.status-message{padding:13px;margin:12px 0;background:var(--bg-card);border-left:4px solid var(--accent-primary);border-radius:8px;font-weight:600}
+.status-message.error{border-left-color:var(--mythic)}
+.status-message.success{border-left-color:var(--uncommon)}
+.empty-state{text-align:center;padding:50px 18px;color:var(--text-secondary)}
+.empty-state-icon{font-size:3.5rem;margin-bottom:16px;opacity:.3}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab-btn{flex:1;padding:11px 16px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:.82rem;background:var(--bg-card);color:var(--text-secondary);border:2px solid var(--border-color);border-radius:8px;cursor:pointer;transition:all .25s}
+.tab-btn.active{background:var(--accent-primary);color:var(--bg-primary);border-color:var(--accent-primary)}
+.tab-btn:hover:not(.active){border-color:var(--accent-primary)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:16px}
+
+/* ── Shop ── */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.shop-box{background:var(--bg-card);border:2px solid var(--border-color);border-radius:16px;padding:24px 18px;text-align:center;position:relative;overflow:hidden;transition:all .3s}
+.shop-box:hover{transform:translateY(-5px);box-shadow:0 10px 32px rgba(0,0,0,.45)}
+.shop-box::before{content:'';position:absolute;top:0;left:0;right:0;height:5px}
+.shop-box.basic::before{background:var(--uncommon)}
+.shop-box.special::before{background:linear-gradient(90deg,var(--rare),var(--epic))}
+.shop-box.luxury::before{background:linear-gradient(90deg,var(--legendary),var(--mythic))}
+.shop-box .box-title{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:900;margin-bottom:6px}
+.shop-box.basic .box-title{color:var(--uncommon)}
+.shop-box.special .box-title{color:var(--rare)}
+.shop-box.luxury .box-title{color:var(--legendary)}
+.shop-box .box-price{font-size:1.4rem;color:var(--accent-gold);font-weight:700;margin:10px 0}
+.shop-box .box-desc{font-size:.84rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.45}
+.shop-box .box-chances{text-align:left;margin:0 auto 16px;display:inline-block}
+.shop-box .box-chances div{font-size:.84rem;margin:3px 0;display:flex;align-items:center;gap:7px}
+.shop-box .box-chances .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.shop-box .buy-btn{width:100%;padding:12px;font-family:'Orbitron',sans-serif;font-size:.92rem;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:all .3s;color:#fff}
+.shop-box .buy-btn:hover{transform:scale(1.04)}
+.shop-box .buy-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.shop-box.basic .buy-btn{background:linear-gradient(135deg,var(--uncommon),#16a34a)}
+.shop-box.special .buy-btn{background:linear-gradient(135deg,var(--rare),var(--epic))}
+.shop-box.luxury .buy-btn{background:linear-gradient(135deg,var(--legendary),var(--mythic))}
+
+/* ── Gacha open overlay ── */
+.gacha-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:2000;align-items:center;justify-content:center;flex-direction:column}
+.gacha-overlay.active{display:flex}
+.gacha-box-anim{font-size:7rem;animation:gp .35s ease infinite alternate}
+@keyframes gp{from{transform:scale(1)}to{transform:scale(1.18)}}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .logo{font-size:1.5rem}
+  .user-info{flex-direction:column;gap:6px;padding:8px 14px}
+  .game-grid{grid-template-columns:1fr}
+  .index-card-grid{grid-template-columns:1fr 1fr}
+  .chess-cell{font-size:1.5rem}
+  .shop-grid{grid-template-columns:1fr}
+  .nav-btn{font-size:.78rem;padding:10px 8px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">GAMEVERSE</div>
+    <div class="user-info">
+      <div class="currency"><span>K$</span><span id="knockAmount">0</span></div>
+      <div><div class="user-id">ID: <span id="userId"></span></div><div class="username" id="username"></div></div>
+    </div>
+  </header>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('games')">GAMES</button>
+    <button class="nav-btn" onclick="showPage('index')">INDEX</button>
+    <button class="nav-btn" onclick="showPage('shop')">SHOP</button>
+    <button class="nav-btn" onclick="showPage('auction')">AUCTION</button>
+  </nav>
+
+  <!-- GAMES -->
+  <div id="games-page" class="page active">
+    <div class="game-grid">
+      <div class="game-card" onclick="startGame('tictactoe')">
+        <h2 class="game-title">TIC TAC TOE</h2>
+        <p style="color:var(--text-secondary);margin-top:8px">Tantang AI dalam 3 ronde klasik 3×3!</p>
+        <div class="game-info"><div class="game-reward">💰 500 K$ + Kartu Acak</div><div class="game-difficulty">3 Ronde | Siapa mulai di-acak | Bonus AI +5%</div></div>
+      </div>
+      <div class="game-card" onclick="startGame('sudoku')">
+        <h2 class="game-title">SUDOKU</h2>
+        <p style="color:var(--text-secondary);margin-top:8px">Pecahkan puzzle angka 9×9!</p>
+        <div class="game-info"><div class="game-reward">💰 400 K$ + Kartu Acak</div><div class="game-difficulty">Kesulitan: Sedang | Maks 3 Kesalahan</div></div>
+      </div>
+      <div class="game-card" onclick="startGame('chess')">
+        <h2 class="game-title">CHESS</h2>
+        <p style="color:var(--text-secondary);margin-top:8px">Lawan AI cerdas dalam strategi!</p>
+        <div class="game-info"><div class="game-reward">💰 800 K$ + Kartu Acak</div><div class="game-difficulty">Kesulitan: Sulit | Bonus AI +5% | Promosi Bidak</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDEX -->
+  <div id="index-page" class="page">
+    <h2 style="font-family:'Orbitron',sans-serif;font-size:1.8rem;margin-bottom:4px">KOLEKSI KARTU ANDA</h2>
+    <p style="color:var(--text-secondary);font-size:.88rem;margin-bottom:2px">Koleksi lengkap kartu Anda</p>
+    <div id="cardCollection" class="index-card-grid"></div>
+  </div>
+
+  <!-- SHOP -->
+  <div id="shop-page" class="page">
+    <h2 style="font-family:'Orbitron',sans-serif;font-size:1.8rem;margin-bottom:4px">SHOP — GACHA</h2>
+    <p style="color:var(--text-secondary);font-size:.88rem;margin-bottom:4px">Beli kotak untuk mendapat kartu acak!</p>
+    <div id="shopStatus"></div>
+    <div class="shop-grid">
+      <div class="shop-box basic">
+        <div class="box-title">📦 BASIC BOX</div>
+        <div class="box-price">K$ 2,000</div>
+        <div class="box-desc">Kotak dasar — kartu hingga tingkat Rare.</div>
+        <div class="box-chances">
+          <div><span class="dot" style="background:var(--common)"></span>Common — 60%</div>
+          <div><span class="dot" style="background:var(--uncommon)"></span>Uncommon — 30%</div>
+          <div><span class="dot" style="background:var(--rare)"></span>Rare — 10%</div>
+        </div>
+        <button class="buy-btn" onclick="buyGacha('basic')">BELI</button>
+      </div>
+      <div class="shop-box special">
+        <div class="box-title">🎁 SPECIAL BOX</div>
+        <div class="box-price">K$ 5,000</div>
+        <div class="box-desc">Tambahan tingkat Epic & Legendary!</div>
+        <div class="box-chances">
+          <div><span class="dot" style="background:var(--common)"></span>Common — 40%</div>
+          <div><span class="dot" style="background:var(--uncommon)"></span>Uncommon — 25%</div>
+          <div><span class="dot" style="background:var(--rare)"></span>Rare — 20%</div>
+          <div><span class="dot" style="background:var(--epic)"></span>Epic — 10%</div>
+          <div><span class="dot" style="background:var(--legendary)"></span>Legendary — 5%</div>
+        </div>
+        <button class="buy-btn" onclick="buyGacha('special')">BELI</button>
+      </div>
+      <div class="shop-box luxury">
+        <div class="box-title">💎 LUXURY BOX</div>
+        <div class="box-price">K$ 10,000</div>
+        <div class="box-desc">Tanpa Common — hingga Mythic!</div>
+        <div class="box-chances">
+          <div><span class="dot" style="background:var(--uncommon)"></span>Uncommon — 30%</div>
+          <div><span class="dot" style="background:var(--rare)"></span>Rare — 30%</div>
+          <div><span class="dot" style="background:var(--epic)"></span>Epic — 22%</div>
+          <div><span class="dot" style="background:var(--legendary)"></span>Legendary — 13%</div>
+          <div><span class="dot" style="background:var(--mythic)"></span>Mythic — 5%</div>
+        </div>
+        <button class="buy-btn" onclick="buyGacha('luxury')">BELI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUCTION -->
+  <div id="auction-page" class="page">
+    <h2 style="font-family:'Orbitron',sans-serif;font-size:1.8rem;margin-bottom:14px">AUCTION HOUSE</h2>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showAuctionTab('browse')">TELUSURI LELANG</button>
+      <button class="tab-btn" onclick="showAuctionTab('create')">BUAT LELANG</button>
+      <button class="tab-btn" onclick="showAuctionTab('my-auctions')">LELANG SAYA</button>
+    </div>
+    <div id="auctionStatus"></div>
+    <div id="auctionContent"></div>
+  </div>
+
+  <!-- GAME CONTAINER -->
+  <div id="game-container" class="game-container" style="display:none">
+    <div class="game-header">
+      <button class="back-btn" onclick="exitGame()">← KEMBALI</button>
+      <div id="gameStatus" style="font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700"></div>
+    </div>
+    <div id="gameBoard"></div>
+  </div>
+</div>
+
+<!-- REWARD MODAL -->
+<div id="rewardModal" class="modal">
+  <div class="modal-content">
+    <h2 class="modal-title" id="modalTitle">🎉 SELAMAT! 🎉</h2>
+    <div id="rewardContent"></div>
+    <button class="close-modal-btn" id="modalCloseBtn" onclick="closeRewardModal()">TERIMA HADIAH</button>
+  </div>
+</div>
+
+<!-- GACHA OVERLAY -->
+<div id="gachaOverlay" class="gacha-overlay">
+  <div class="gacha-box-anim" id="gachaAnim">📦</div>
+  <p style="color:#fff;font-family:'Orbitron',sans-serif;font-size:1.1rem;margin-top:18px" id="gachaText">Membuka...</p>
+</div>
+
+<script>
+// ─── SVG ART ───────────────────────────────────────────────
+const ART = {
+Stone:`<svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="17" ry="11" fill="#7c7c7c"/><ellipse cx="24" cy="28" rx="17" ry="11" fill="#a3a3a3"/><ellipse cx="18" cy="26" rx="5" ry="3" fill="#8a8a8a"/><ellipse cx="28" cy="30" rx="3" ry="2" fill="#8a8a8a"/></svg>`,
+Wind:`<svg viewBox="0 0 48 48"><path d="M4 15c7 0 14-5 20-5s14 5 20 5" stroke="#00d9ff" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M4 24c5 0 10-4 16-4s10 4 16 4" stroke="#00d9ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M4 33c9 0 16-2 20-2s12 2 14 2" stroke="#00d9ff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+Water:`<svg viewBox="0 0 48 48"><path d="M24 7C19 18 9 24 9 32a15 15 0 0 0 30 0C39 24 29 18 24 7z" fill="#3b82f6"/><path d="M24 15C20 22 15 26 15 31a9 9 0 0 0 18 0C33 26 28 22 24 15z" fill="#60a5fa"/></svg>`,
+Fire:`<svg viewBox="0 0 48 48"><path d="M24 5C22 16 13 23 13 31a11 11 0 0 0 22 0C35 23 26 16 24 5z" fill="#ef4444"/><path d="M24 15C23 21 18 25 18 30a6 6 0 0 0 12 0C30 25 25 21 24 15z" fill="#fbbf24"/></svg>`,
+Ice:`<svg viewBox="0 0 48 48"><line x1="24" y1="5" x2="24" y2="43" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><line x1="9" y1="17" x2="39" y2="31" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><line x1="39" y1="17" x2="9" y2="31" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="4" fill="#e0f2fe"/></svg>`,
+Earth:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#78716c"/><circle cx="17" cy="19" r="5" fill="#a3a3a3"/><circle cx="29" cy="28" r="4" fill="#a3a3a3"/><circle cx="31" cy="17" r="3" fill="#86efac"/></svg>`,
+Lightning:`<svg viewBox="0 0 48 48"><path d="M28 3L15 24l8 0-4 21 18-22h-8l6-20z" fill="#facc15"/></svg>`,
+Shadow:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#1e1b4b"/><circle cx="24" cy="24" r="11" fill="#312e81"/><path d="M18 19q6-4 12 0l-2 9h-8z" fill="#4c1d95"/></svg>`,
+Light:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7" fill="#fde68a"/>${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180,x1=24+13*Math.cos(r),y1=24+13*Math.sin(r),x2=24+17*Math.cos(r),y2=24+17*Math.sin(r);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>`}).join('')}</svg>`,
+Phoenix:`<svg viewBox="0 0 48 48"><path d="M24 7c-6 7-14 9-16 15s6 11 10 9c2 4 6 9 10 11 4-2 8-7 10-11 4 2 12-3 10-9s-10-8-16-15z" fill="#f97316"/><path d="M24 14c-4 4-8 6-10 10s4 7 7 5c2 3 5 6 7 7 2-1 5-4 7-7 3 2 9-1 7-5s-6-6-10-10z" fill="#fbbf24"/><circle cx="24" cy="22" r="2.5" fill="#fff"/></svg>`,
+Dragon:`<svg viewBox="0 0 48 48"><path d="M24 9c-6 2-10 9-8 15s4 10 8 14c4-4 6-8 8-14s-2-13-8-15z" fill="#7c3aed"/><path d="M16 17l-8-6 6 9" fill="#6d28d9"/><path d="M32 17l8-6-6 9" fill="#6d28d9"/><circle cx="20" cy="21" r="2" fill="#fff"/><circle cx="28" cy="21" r="2" fill="#fff"/><path d="M20 27l4 3 4-3" stroke="#ef4444" stroke-width="2" fill="none"/></svg>`,
+Titan:`<svg viewBox="0 0 48 48"><rect x="17" y="13" width="14" height="20" rx="2" fill="#64748b"/><rect x="10" y="15" width="6" height="13" rx="2" fill="#475569"/><rect x="32" y="15" width="6" height="13" rx="2" fill="#475569"/><rect x="19" y="33" width="4" height="8" rx="1" fill="#475569"/><rect x="25" y="33" width="4" height="8" rx="1" fill="#475569"/><rect x="18" y="11" width="12" height="4" rx="2" fill="#94a3b8"/></svg>`,
+Cosmos:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#1e1b4b"/><circle cx="24" cy="24" r="10" fill="#312e81" opacity=".7"/><circle cx="15" cy="15" r="2" fill="#fff"/><circle cx="31" cy="13" r="1.5" fill="#fde68a"/><circle cx="11" cy="28" r="1" fill="#fff"/><circle cx="35" cy="30" r="2" fill="#fde68a"/><circle cx="24" cy="24" r="3.5" fill="#a78bfa"/></svg>`,
+Void:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#0f0a1e"/><circle cx="24" cy="24" r="11" fill="#1a1033"/><circle cx="24" cy="24" r="5" fill="#000"/><path d="M24 13q4 6 0 11q-4-6 0-11z" fill="#6366f1" opacity=".6"/><path d="M24 35q-4-6 0-11q4 6 0 11z" fill="#6366f1" opacity=".6"/></svg>`,
+Genesis:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#f59e0b"/><circle cx="24" cy="24" r="10" fill="#fbbf24"/><path d="M24 13l2.5 6.5H33l-5.5 4 2 6.5L24 26l-5.5 4 2-6.5L15 19.5H21.5z" fill="#fff"/></svg>`,
+Infinity:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13" fill="none" stroke="#ef4444" stroke-width="2.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#ef4444" stroke-width="1.2" opacity=".4"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg>`,
+Eternity:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#dc2626"/><circle cx="24" cy="24" r="10" fill="#b91c1c"/><circle cx="24" cy="24" r="6" fill="none" stroke="#fca5a5" stroke-width="2"/><circle cx="24" cy="24" r="2.5" fill="#fecaca"/></svg>`,
+Omnipotent:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#b91c1c"/><circle cx="24" cy="24" r="10" fill="#991b1b"/><path d="M24 12l2.2 5.8H33l-5.8 4.2 2.2 5.8L24 24l-5.4 3.8 2.2-5.8L15 17.8h6.8z" fill="#fef3c7"/><circle cx="24" cy="21" r="2.5" fill="#fff"/></svg>`
+};
+
+// ─── STATE ─────────────────────────────────────────────────
+const gameState = { userId:'', username:'', knock:0, cards:[], currentGame:null, auctions:[] };
+const cardTemplates = { common:['Stone','Wind','Water'], uncommon:['Fire','Ice','Earth'], rare:['Lightning','Shadow','Light'], epic:['Phoenix','Dragon','Titan'], legendary:['Cosmos','Void','Genesis'], mythic:['Infinity','Eternity','Omnipotent'] };
+const cardValues = { common:100, uncommon:250, rare:600, epic:1200, legendary:5000, mythic:15000 };
+const gachaPools = {
+  basic:[{r:'common',p:60},{r:'uncommon',p:30},{r:'rare',p:10}],
+  special:[{r:'common',p:40},{r:'uncommon',p:25},{r:'rare',p:20},{r:'epic',p:10},{r:'legendary',p:5}],
+  luxury:[{r:'uncommon',p:30},{r:'rare',p:30},{r:'epic',p:22},{r:'legendary',p:13},{r:'mythic',p:5}]
+};
+const gachaPrices = { basic:2000, special:5000, luxury:10000 };
+
+// ─── INIT ──────────────────────────────────────────────────
+function init(){
+  // load first so saved userId persists
+  const saved = localStorage.getItem('gameverse_save');
+  if(saved){
+    const d=JSON.parse(saved);
+    gameState.knock=d.knock||0; gameState.cards=d.cards||[];
+    gameState.auctions=d.auctions||[];
+    gameState.userId=d.userId||genId();
+    gameState.username=d.username||genName();
+  } else {
+    gameState.userId=genId(); gameState.username=genName();
+  }
+  document.getElementById('userId').textContent=gameState.userId;
+  document.getElementById('username').textContent=gameState.username;
+  updateKnock(); renderCardCollection(); startAuctionTimer();
+}
+function genId(){return 'GV'+Math.random().toString(36).substr(2,8).toUpperCase();}
+function genName(){const A=['Swift','Mighty','Shadow','Cosmic','Thunder','Mystic','Eternal','Blazing'],N=['Warrior','Hunter','Mage','Knight','Phoenix','Dragon','Titan','Legend'];return A[A.length*Math.random()|0]+N[N.length*Math.random()|0]+(Math.random()*999|0);}
+function updateKnock(){document.getElementById('knockAmount').textContent=gameState.knock.toLocaleString();}
+function saveGame(){localStorage.setItem('gameverse_save',JSON.stringify(gameState));}
+
+// ─── NAV ───────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  const map={games:'games-page',index:'index-page',shop:'shop-page',auction:'auction-page'};
+  const idx={games:0,index:1,shop:2,auction:3};
+  document.getElementById(map[p]).classList.add('active');
+  document.querySelectorAll('.nav-btn')[idx[p]].classList.add('active');
+  if(p==='index') renderCardCollection();
+  if(p==='auction') showAuctionTab('browse');
+}
+
+// ─── CARD SYSTEM ───────────────────────────────────────────
+function pickFromPool(pool){
+  let cum=0,r=Math.random()*100,rarity='common';
+  for(const e of pool){cum+=e.p;if(r<=cum){rarity=e.r;break;}}
+  const names=cardTemplates[rarity];
+  return{id:Date.now()+Math.random(),name:names[names.length*Math.random()|0],rarity,value:cardValues[rarity]};
+}
+function generateCard(isAi=false){
+  return pickFromPool(isAi
+    ? [{r:'common',p:45},{r:'uncommon',p:25},{r:'rare',p:20},{r:'epic',p:7},{r:'legendary',p:2.5},{r:'mythic',p:0.5}]
+    : [{r:'common',p:50},{r:'uncommon',p:25},{r:'rare',p:15},{r:'epic',p:7},{r:'legendary',p:2.5},{r:'mythic',p:0.5}]);
+}
+function addCard(card){
+  const ex=gameState.cards.find(c=>c.name===card.name&&c.rarity===card.rarity);
+  if(ex) ex.count=(ex.count||1)+1;
+  else { card.count=1; gameState.cards.push(card); }
+  saveGame();
+}
+
+// ─── INDEX RENDER ──────────────────────────────────────────
+function renderCardCollection(){
+  const el=document.getElementById('cardCollection');
+  if(!gameState.cards.length){
+    el.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🎴</div><h3 style="font-family:'Orbitron',sans-serif;margin-bottom:8px">Belum Ada Kartu</h3><p>Mainkan game atau beli gacha!</p></div>`;
+    return;
+  }
+  el.innerHTML=gameState.cards.map(c=>`
+    <div class="card-visual ${c.rarity}">
+      <div class="card-topbar ${c.rarity}"></div>
+      <div class="card-head"><span class="cname">${c.name}</span><span class="ccount">×${c.count||1}</span></div>
+      <div class="card-art-box">${ART[c.name]||''}</div>
+      <div class="card-foot">
+        <span class="crarity rarity-${c.rarity}">${c.rarity.toUpperCase()}</span>
+        <span class="cvalue">K$ ${c.value.toLocaleString()}</span>
+        <button class="sell-btn" onclick="sellCard('${c.id}')">JUAL</button>
+      </div>
+    </div>`).join('');
+}
+function sellCard(id){
+  const i=gameState.cards.findIndex(c=>c.id==id); if(i===-1)return;
+  const c=gameState.cards[i];
+  if(c.count>1) c.count--; else gameState.cards.splice(i,1);
+  gameState.knock+=c.value; updateKnock(); saveGame(); renderCardCollection();
+}
+
+// ─── SHOP / GACHA ──────────────────────────────────────────
+function buyGacha(type){
+  const price=gachaPrices[type];
+  if(gameState.knock<price){showShopMsg(`Butuh K$ ${price.toLocaleString()}!`,'error');return;}
+  gameState.knock-=price; updateKnock(); saveGame();
+  // open animation
+  const ov=document.getElementById('gachaOverlay');
+  const icons={basic:'📦',special:'🎁',luxury:'💎'};
+  document.getElementById('gachaAnim').textContent=icons[type];
+  document.getElementById('gachaText').textContent='Membuka...';
+  ov.classList.add('active');
+  setTimeout(()=>{
+    const card=pickFromPool(gachaPools[type]);
+    addCard(card);
+    document.getElementById('gachaAnim').textContent='✨';
+    document.getElementById('gachaText').textContent='Berhasil!';
+    setTimeout(()=>{
+      ov.classList.remove('active');
+      showModal('🎉 GACHA RESULT 🎉', cardRewardHTML(card), ()=>{});
+    },550);
+  },1100);
+}
+function showShopMsg(m,t){const el=document.getElementById('shopStatus');el.innerHTML=`<div class="status-message ${t}">${m}</div>`;setTimeout(()=>el.innerHTML='',2800);}
+
+// ─── AUCTION ───────────────────────────────────────────────
+let currentAuctionTab='browse';
+function showAuctionTab(tab){
+  currentAuctionTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[onclick="showAuctionTab('${tab}')"]`).classList.add('active');
+  if(tab==='browse') renderAuctionBrowse();
+  else if(tab==='create') renderAuctionCreate();
+  else renderMyAuctions();
+}
+function renderAuctionBrowse(){
+  const el=document.getElementById('auctionContent');
+  const list=gameState.auctions.filter(a=>a.endTime>Date.now()&&a.sellerId!==gameState.userId);
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🏛️</div><h3 style="font-family:'Orbitron',sans-serif;margin-bottom:8px">Tidak Ada Lelang Aktif</h3><p>Buat lelang pertama!</p></div>`;return;}
+  el.innerHTML=`<div class="card-grid">${list.map(a=>{
+    const t=a.endTime-Date.now(),h=Math.floor(t/36e5),m=Math.floor((t%36e5)/6e4),s=Math.floor((t%6e4)/1e3);
+    const minB=a.currentBid>0?Math.ceil(a.currentBid*1.1):a.startingBid;
+    return`<div class="auction-item"><div style="position:absolute;top:0;left:0;right:0;height:4px;background:var(--${a.card.rarity})"></div>
+      <div class="card-name" style="font-family:'Orbitron',sans-serif;font-size:1rem;margin:8px 0">${a.card.name}</div>
+      <div class="card-rarity rarity-${a.card.rarity}" style="font-size:.78rem;padding:3px 8px;border-radius:5px;display:inline-block">${a.card.rarity.toUpperCase()}</div>
+      <div class="auction-timer" id="timer-${a.id}">⏱️ ${h}j ${m}m ${s}d</div>
+      <div class="auction-current-bid">${a.currentBid>0?'K$ '+a.currentBid.toLocaleString():'Belum ada tawaran'}</div>
+      ${a.currentBidderId?`<div class="auction-bidder">Tertinggi: ${a.currentBidder}</div>`:`<div class="auction-bidder">Pembuka: K$ ${a.startingBid.toLocaleString()}</div>`}
+      <button class="bid-btn" onclick="placeBid('${a.id}',${minB})">TAWAR K$ ${minB.toLocaleString()}</button></div>`;
+  }).join('')}</div>`;
+}
+function renderAuctionCreate(){
+  const el=document.getElementById('auctionContent');
+  if(!gameState.cards.length){el.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📦</div><h3 style="font-family:'Orbitron',sans-serif;margin-bottom:8px">Tidak Ada Kartu</h3><p>Mainkan game atau gacha dulu!</p></div>`;return;}
+  el.innerHTML=`<div style="max-width:560px;margin:0 auto">
+    <h3 style="font-family:'Orbitron',sans-serif;margin-bottom:16px">BUAT LELANG BARU</h3>
+    <label style="display:block;margin-bottom:6px;font-weight:700">Pilih Kartu:</label>
+    <select id="auctionCardSelect" class="auction-input" style="width:100%;margin-bottom:14px"><option value="">-- Pilih --</option>${gameState.cards.map(c=>`<option value="${c.id}">${c.name} (${c.rarity.toUpperCase()}) ×${c.count} — K$ ${c.value.toLocaleString()}</option>`).join('')}</select>
+    <label style="display:block;margin-bottom:6px;font-weight:700">Harga Pembuka (K$):</label>
+    <input type="number" id="auctionStartingBid" class="auction-input" style="width:100%;margin-bottom:14px" placeholder="Min 100" min="100">
+    <label style="display:block;margin-bottom:6px;font-weight:700">Durasi:</label>
+    <select id="auctionDuration" class="auction-input" style="width:100%;margin-bottom:18px"><option value="3">3 Jam</option><option value="6">6 Jam</option><option value="12" selected>12 Jam</option><option value="24">24 Jam</option></select>
+    <button class="auction-btn" onclick="createAuction()" style="width:100%">BUAT LELANG</button>
+    <div id="createAuctionStatus" style="margin-top:14px"></div></div>`;
+}
+function renderMyAuctions(){
+  const el=document.getElementById('auctionContent');
+  const mine=gameState.auctions.filter(a=>a.sellerId===gameState.userId);
+  if(!mine.length){el.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📋</div><h3 style="font-family:'Orbitron',sans-serif;margin-bottom:8px">Belum Ada Lelang</h3><p>Mulai lelang pertama!</p></div>`;return;}
+  el.innerHTML=`<div class="card-grid">${mine.map(a=>{
+    const active=a.endTime>Date.now(),t=a.endTime-Date.now(),h=Math.floor(t/36e5),m=Math.floor((t%36e5)/6e4);
+    return`<div class="auction-item"><div style="position:absolute;top:0;left:0;right:0;height:4px;background:var(--${a.card.rarity})"></div>
+      <div class="card-name" style="font-family:'Orbitron',sans-serif;font-size:1rem;margin:8px 0">${a.card.name}</div>
+      <div class="card-rarity rarity-${a.card.rarity}" style="font-size:.78rem;padding:3px 8px;border-radius:5px;display:inline-block">${a.card.rarity.toUpperCase()}</div>
+      ${active?`<div class="auction-timer">⏱️ ${h}j ${m}m</div><div class="auction-current-bid">${a.currentBid>0?'K$ '+a.currentBid.toLocaleString():'Belum ada tawaran'}</div>${a.currentBidderId?`<div class="auction-bidder">Penawar: ${a.currentBidder}</div>`:''}`
+      :`<div style="color:var(--text-secondary);margin:8px 0">✅ Selesai</div>${a.currentBidderId?`<div class="auction-current-bid">Terjual: K$ ${a.currentBid.toLocaleString()}</div>`:`<div style="color:var(--text-secondary)">Tidak ada penawar</div>`}`}</div>`;
+  }).join('')}</div>`;
+}
+function createAuction(){
+  const cardId=document.getElementById('auctionCardSelect').value;
+  const startBid=parseInt(document.getElementById('auctionStartingBid').value);
+  const dur=parseInt(document.getElementById('auctionDuration').value);
+  if(!cardId){showCreateSt('Pilih kartu!','error');return;}
+  if(!startBid||startBid<100){showCreateSt('Harga min 100 K$!','error');return;}
+  const ci=gameState.cards.findIndex(c=>c.id==cardId); if(ci===-1)return;
+  const card=gameState.cards[ci];
+  if(card.count>1) card.count--; else gameState.cards.splice(ci,1);
+  gameState.auctions.push({id:Date.now()+Math.random(),card:{name:card.name,rarity:card.rarity,value:card.value},sellerId:gameState.userId,sellerName:gameState.username,startingBid:startBid,currentBid:0,currentBidderId:null,currentBidder:null,endTime:Date.now()+dur*36e5});
+  saveGame(); showCreateSt('Lelang berhasil dibuat!','success');
+  setTimeout(()=>showAuctionTab('my-auctions'),1400);
+}
+function placeBid(auctionId,minBid){
+  const a=gameState.auctions.find(x=>x.id==auctionId); if(!a)return;
+  if(a.endTime<=Date.now()){showAuctionSt('Lelang berakhir!','error');return;}
+  if(gameState.knock<minBid){showAuctionSt(`Butuh K$ ${minBid.toLocaleString()}`,'error');return;}
+  if(a.currentBidderId===gameState.userId) gameState.knock+=a.currentBid;
+  gameState.knock-=minBid;
+  a.currentBid=minBid; a.currentBidderId=gameState.userId; a.currentBidder=gameState.username;
+  updateKnock(); saveGame(); showAuctionSt(`Tawaran K$ ${minBid.toLocaleString()} berhasil!`,'success'); renderAuctionBrowse();
+}
+function startAuctionTimer(){
+  setInterval(()=>{
+    gameState.auctions.filter(a=>a.endTime<=Date.now()&&!a.completed).forEach(a=>{
+      a.completed=true;
+      if(a.currentBidderId){
+        if(a.currentBidderId===gameState.userId){addCard({id:Date.now()+Math.random(),name:a.card.name,rarity:a.card.rarity,value:a.card.value});showModal('🏆 LELANG DIMENANGKAN!',`<div class="reward-card" style="border-color:var(--${a.card.rarity})">${cardRewardInner(a.card)}<div style="color:var(--text-secondary);margin-top:8px">Harga Akhir: K$ ${a.currentBid.toLocaleString()}</div></div>`,()=>{});}
+        if(a.sellerId===gameState.userId){gameState.knock+=a.currentBid;updateKnock();showAuctionSt(`Lelang selesai! +K$ ${a.currentBid.toLocaleString()}`,'success');}
+      } else { if(a.sellerId===gameState.userId){addCard({id:Date.now()+Math.random(),name:a.card.name,rarity:a.card.rarity,value:a.card.value});showAuctionSt(`${a.card.name} dikembalikan.`,'error');} }
+      saveGame();
+    });
+    // update timers
+    if(currentAuctionTab==='browse') gameState.auctions.forEach(a=>{const el=document.getElementById(`timer-${a.id}`);if(el&&a.endTime>Date.now()){const t=a.endTime-Date.now();el.textContent=`⏱️ ${Math.floor(t/36e5)}j ${Math.floor((t%36e5)/6e4)}m ${Math.floor((t%6e4)/1e3)}d`;}});
+  },1000);
+}
+function showCreateSt(m,t){const el=document.getElementById('createAuctionStatus');el.innerHTML=`<div class="status-message ${t}">${m}</div>`;setTimeout(()=>el.innerHTML='',2800);}
+function showAuctionSt(m,t){const el=document.getElementById('auctionStatus');if(!el)return;el.innerHTML=`<div class="status-message ${t}">${m}</div>`;setTimeout(()=>el.innerHTML='',2800);}
+
+// ─── MODAL HELPER ──────────────────────────────────────────
+function showModal(title, bodyHTML, onClose){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('rewardContent').innerHTML=bodyHTML;
+  document.getElementById('rewardModal').classList.add('active');
+  document.getElementById('modalCloseBtn').onclick=()=>{document.getElementById('rewardModal').classList.remove('active');if(onClose)onClose();};
+}
+function closeRewardModal(){document.getElementById('rewardModal').classList.remove('active');}
+function cardRewardHTML(card){
+  return`<div class="reward-card" style="border-color:var(--${card.rarity})">${cardRewardInner(card)}<div style="font-size:1rem;color:var(--text-secondary);margin-top:10px">Nilai: K$ ${card.value.toLocaleString()}</div></div>`;
+}
+function cardRewardInner(card){
+  return`<div class="card-rarity rarity-${card.rarity}" style="font-size:.82rem;padding:3px 10px;border-radius:5px;display:inline-block">${card.rarity.toUpperCase()}</div>
+    <div class="reward-card-name" style="color:var(--${card.rarity})">${card.name}</div>
+    <div style="margin:10px auto 0;width:72px;height:72px;border-radius:9px;border:1px solid var(--border-color);background:linear-gradient(135deg,rgba(0,0,0,.35),rgba(25,35,70,.7));display:flex;align-items:center;justify-content:center">${ART[card.name]||''}</div>`;
+}
+
+// ─── GAME FUNCS ────────────────────────────────────────────
+function startGame(type){
+  gameState.currentGame=type;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('game-container').style.display='block';
+  if(type==='tictactoe') initTicTacToe();
+  else if(type==='sudoku') initSudoku();
+  else initChess();
+}
+function exitGame(){
+  if(gameState.currentGame==='sudoku') document.removeEventListener('keydown',handleSudokuKeyboard);
+  document.getElementById('game-container').style.display='none';
+  document.getElementById('games-page').classList.add('active');
+  document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  gameState.currentGame=null;
+}
+function gameWon(reward,isAi=false){
+  gameState.knock+=reward; updateKnock();
+  const card=generateCard(isAi); addCard(card); saveGame();
+  showModal('🎉 SELAMAT! 🎉', cardRewardHTML(card)+`<div style="font-size:1.4rem;color:var(--accent-gold);font-weight:700;margin-top:14px">+ K$ ${reward.toLocaleString()}</div>`, ()=>exitGame());
+}
+
+// ─── TIC TAC TOE — 3 RONDE, acak siapa mulai ─────────────
+let tttBoard, tttCurrentPlayer, tttRound, tttScore, tttGameOver;
+function initTicTacToe(){
+  tttRound=1; tttScore={p:0,ai:0}; tttGameOver=false;
+  startNewRound();
+}
+function startNewRound(){
+  tttBoard=Array(9).fill('');
+  tttGameOver=false;
+  // acak siapa mulai setiap ronde
+  tttCurrentPlayer=Math.random()<0.5?'X':'O';
+  renderTTT();
+  if(tttCurrentPlayer==='O') setTimeout(tttAiMove,420);
+}
+function renderTTT(){
+  const whoTxt = tttGameOver ? '' : (tttCurrentPlayer==='X'?'Giliran Anda (X)':'Giliran AI (O)');
+  document.getElementById('gameStatus').textContent=`Ronde ${tttRound}/3 | ${tttScore.p}-${tttScore.ai} | ${whoTxt}`;
+  document.getElementById('gameBoard').innerHTML=`
+    <div class="round-bar">Ronde ${tttRound} / 3 &nbsp;|&nbsp; Anda ${tttScore.p} – ${tttScore.ai} AI</div>
+    <div class="ttt-board">${tttBoard.map((v,i)=>`<div class="ttt-cell ${v?'filled':''} ${v==='X'?'x':v==='O'?'o':''}" onclick="tttMove(${i})">${v}</div>`).join('')}</div>`;
+}
+function tttMove(i){
+  if(tttGameOver||tttBoard[i]||tttCurrentPlayer!=='X')return;
+  tttBoard[i]='X'; renderTTT();
+  if(checkTttWin('X')){handleRoundEnd('p');return;}
+  if(tttBoard.every(c=>c)){handleRoundEnd('draw');return;}
+  tttCurrentPlayer='O'; renderTTT();
+  setTimeout(tttAiMove,420);
+}
+function tttAiMove(){
+  if(tttGameOver) return;
+  const move=getBestMove();
+  tttBoard[move]='O'; renderTTT();
+  if(checkTttWin('O')){handleRoundEnd('ai');return;}
+  if(tttBoard.every(c=>c)){handleRoundEnd('draw');return;}
+  tttCurrentPlayer='X'; renderTTT();
+}
+function handleRoundEnd(winner){
+  tttGameOver=true;
+  if(winner==='p') tttScore.p++;
+  else if(winner==='ai') tttScore.ai++;
+  // cek apakah seri sudah selesai (2 menang atau ronde 3)
+  if(tttScore.p>=2){document.getElementById('gameStatus').textContent='🎉 ANDA MENANG SERI!';setTimeout(()=>gameWon(500,true),900);return;}
+  if(tttScore.ai>=2){document.getElementById('gameStatus').textContent='😔 AI MENANG SERI!';setTimeout(exitGame,1500);return;}
+  if(tttRound>=3){
+    // ronde 3 selesai
+    if(tttScore.p>tttScore.ai){document.getElementById('gameStatus').textContent='🎉 ANDA MENANG SERI!';setTimeout(()=>gameWon(500,true),900);}
+    else if(tttScore.ai>tttScore.p){document.getElementById('gameStatus').textContent='😔 AI MENANG SERI!';setTimeout(exitGame,1500);}
+    else{document.getElementById('gameStatus').textContent='🤝 SERI!';setTimeout(exitGame,1500);}
+    return;
+  }
+  // lanjut ronde berikutnya
+  tttRound++;
+  document.getElementById('gameStatus').textContent=`Ronde ${tttRound} akan dimulai...`;
+  setTimeout(startNewRound,1300);
+}
+function getBestMove(){
+  let best=-Infinity,bestM=0;
+  for(let i=0;i<9;i++){if(!tttBoard[i]){tttBoard[i]='O';const s=minimax(0,false);tttBoard[i]='';if(s>best){best=s;bestM=i;}}}
+  return bestM;
+}
+function minimax(d,isMax){
+  if(checkTttWin('O'))return 10-d;
+  if(checkTttWin('X'))return d-10;
+  if(tttBoard.every(c=>c))return 0;
+  if(isMax){let b=-Infinity;for(let i=0;i<9;i++){if(!tttBoard[i]){tttBoard[i]='O';b=Math.max(b,minimax(d+1,false));tttBoard[i]='';}}return b;}
+  let b=Infinity;for(let i=0;i<9;i++){if(!tttBoard[i]){tttBoard[i]='X';b=Math.min(b,minimax(d+1,true));tttBoard[i]='';}}return b;
+}
+function checkTttWin(p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c=>c.every(i=>tttBoard[i]===p));}
+
+// ─── SUDOKU ────────────────────────────────────────────────
+let sudokuSolution,sudokuPuzzle,sudokuUserBoard,sudokuSelected,sudokuMistakes;
+const MAX_MISTAKES=3;
+function initSudoku(){
+  sudokuSolution=genValidSudoku();
+  sudokuPuzzle=makePuzzle(sudokuSolution,40);
+  sudokuUserBoard=sudokuPuzzle.map(r=>[...r]);
+  sudokuSelected=null; sudokuMistakes=0;
+  document.getElementById('gameStatus').textContent='Sudoku — Kesalahan: 0/3';
+  renderSudokuBoard();
+  document.addEventListener('keydown',handleSudokuKeyboard);
+}
+function genValidSudoku(){
+  const b=Array(9).fill(0).map(()=>Array(9).fill(0));
+  for(let i=0;i<3;i++) fillBox(b,i*3,i*3);
+  solveSdk(b,0,0); return b;
+}
+function fillBox(b,r,c){const n=shuf();let i=0;for(let a=0;a<3;a++)for(let j=0;j<3;j++)b[r+a][c+j]=n[i++];}
+function shuf(){const a=[1,2,3,4,5,6,7,8,9];for(let i=8;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function solveSdk(b,r,c){
+  if(r===9)return true;if(c===9)return solveSdk(b,r+1,0);
+  if(b[r][c])return solveSdk(b,r,c+1);
+  for(const n of shuf()){if(validN(b,r,c,n)){b[r][c]=n;if(solveSdk(b,r,c+1))return true;b[r][c]=0;}}return false;
+}
+function validN(b,r,c,n){
+  for(let i=0;i<9;i++)if(b[r][i]===n||b[i][c]===n)return false;
+  const br=r/3|0,bc=c/3|0;
+  for(let a=br*3;a<br*3+3;a++)for(let j=bc*3;j<bc*3+3;j++)if(b[a][j]===n)return false;
+  return true;
+}
+function makePuzzle(sol,rem){
+  const p=sol.map(r=>[...r]);let d=0;
+  while(d<rem){const r=Math.random()*9|0,c=Math.random()*9|0;if(p[r][c]){p[r][c]=0;d++;}}return p;
+}
+function renderSudokuBoard(){
+  let h='';
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+    const g=sudokuPuzzle[r][c]!==0,sel=sudokuSelected&&sudokuSelected.r===r&&sudokuSelected.c===c;
+    h+=`<div class="sudoku-cell ${g?'given':''} ${sel?'selected':''}" onclick="selSdk(${r},${c})" id="sdk-${r}-${c}">${sudokuUserBoard[r][c]||''}</div>`;
+  }
+  document.getElementById('gameBoard').innerHTML=`<div class="sudoku-board">${h}</div>
+    <div class="sudoku-controls">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="sudoku-num" onclick="fillSdk(${n})">${n}</button>`).join('')}<button class="sudoku-num" onclick="clearSdk()">✕</button></div>
+    <div style="text-align:center;margin-top:12px"><span style="color:var(--accent-gold);font-weight:700">Kesalahan: ${sudokuMistakes}/${MAX_MISTAKES}</span><br><span style="color:var(--text-secondary);font-size:.82rem">💡 Keyboard 1-9 | Arrow navigasi | Delete hapus</span></div>`;
+}
+function selSdk(r,c){if(sudokuPuzzle[r][c])return;sudokuSelected={r,c};renderSudokuBoard();}
+function fillSdk(n){
+  if(!sudokuSelected)return;
+  const{r,c}=sudokuSelected;if(sudokuPuzzle[r][c])return;
+  if(sudokuSolution[r][c]===n){
+    sudokuUserBoard[r][c]=n;
+    if(sudokuUserBoard.every((row,ri)=>row.every((v,ci)=>v===sudokuSolution[ri][ci]))){
+      document.getElementById('gameStatus').textContent='🎉 SUDOKU SELESAI!';setTimeout(()=>gameWon(400,false),500);return;
+    }
+  } else {
+    sudokuMistakes++;
+    const cell=document.getElementById(`sdk-${r}-${c}`);cell.classList.add('error');setTimeout(()=>cell.classList.remove('error'),280);
+    if(sudokuMistakes>=MAX_MISTAKES){document.getElementById('gameStatus').textContent='😔 KALAH!';setTimeout(exitGame,1400);return;}
+    document.getElementById('gameStatus').textContent=`Sudoku — Kesalahan: ${sudokuMistakes}/${MAX_MISTAKES}`;
+  }
+  renderSudokuBoard();
+}
+function clearSdk(){if(!sudokuSelected)return;const{r,c}=sudokuSelected;if(sudokuPuzzle[r][c])return;sudokuUserBoard[r][c]=0;renderSudokuBoard();}
+function handleSudokuKeyboard(e){
+  if(gameState.currentGame!=='sudoku')return;
+  if(e.key>='1'&&e.key<='9'){e.preventDefault();fillSdk(+e.key);}
+  else if(e.key==='Delete'||e.key==='Backspace'||e.key==='0'){e.preventDefault();clearSdk();}
+  else if(sudokuSelected){
+    let{r,c}=sudokuSelected,nr=r,nc=c;
+    if(e.key==='ArrowUp'){nr--;e.preventDefault();}else if(e.key==='ArrowDown'){nr++;e.preventDefault();}else if(e.key==='ArrowLeft'){nc--;e.preventDefault();}else if(e.key==='ArrowRight'){nc++;e.preventDefault();}
+    if(nr>=0&&nr<9&&nc>=0&&nc<9&&(nr!==r||nc!==c))selSdk(nr,nc);
+  }
+}
+
+// ─── CHESS — AI lebih cerdas + Promosi Bidak ──────────────
+let chessBoard,selectedSquare,currentTurn,capturedPieces;
+function initChess(){
+  chessBoard=[['♜','♞','♝','♛','♚','♝','♞','♜'],['♟','♟','♟','♟','♟','♟','♟','♟'],['','','','','','','',''],['','','','','','','',''],['','','','','','','',''],['','','','','','','',''],['♙','♙','♙','♙','♙','♙','♙','♙'],['♖','♘','♗','♕','♔','♗','♘','♖']];
+  selectedSquare=null; currentTurn='white'; capturedPieces={w:0,b:0};
+  document.getElementById('gameStatus').textContent='Catur – Giliran Anda (Putih)';
+  renderChessBoard();
+}
+function renderChessBoard(){
+  // hitung valid moves untuk highlight
+  let valid=[];
+  if(selectedSquare&&currentTurn==='white'){
+    const p=chessBoard[selectedSquare.r][selectedSquare.c];
+    if(p&&isW(p)) for(let r=0;r<8;r++)for(let c=0;c<8;c++) if(validW(selectedSquare.r,selectedSquare.c,r,c,p)) valid.push(r*8+c);
+  }
+  document.getElementById('gameBoard').innerHTML=`<div class="chess-board">${chessBoard.map((row,r)=>row.map((piece,c)=>{
+    const light=(r+c)%2===0;
+    const sel=selectedSquare&&selectedSquare.r===r&&selectedSquare.c===c;
+    const vm=valid.includes(r*8+c);
+    return`<div class="chess-cell ${light?'light':'dark'} ${sel?'selected':''} ${vm?'valid-move':''}" onclick="chessMove(${r},${c})">${piece}</div>`;
+  }).join('')).join('')}</div>
+  <div style="text-align:center;margin-top:16px">
+    <div style="font-size:.95rem;margin-bottom:4px"><span style="color:var(--text-secondary)">Ditangkap:</span> <span style="color:#fff;margin-left:8px">⬜ ${capturedPieces.b}</span> <span style="color:#999;margin-left:10px">⬛ ${capturedPieces.w}</span></div>
+    <div style="color:var(--text-secondary);font-size:.82rem">💡 Tangkap Raja ♚ untuk menang | Bidak ujung → Promosi!</div>
+  </div>`;
+}
+function isW(p){return'♖♘♗♕♔♙'.includes(p);}
+function isB(p){return'♜♞♝♛♚♟'.includes(p);}
+function pathClear(fr,fc,tr,tc){
+  const dr=Math.sign(tr-fr),dc=Math.sign(tc-fc);let r=fr+dr,c=fc+dc;
+  while(r!==tr||c!==tc){if(chessBoard[r][c])return false;r+=dr;c+=dc;}return true;
+}
+function validW(fr,fc,tr,tc,piece){
+  if(fr===tr&&fc===tc)return false;
+  if(chessBoard[tr][tc]&&isW(chessBoard[tr][tc]))return false;
+  const dr=Math.abs(tr-fr),dc=Math.abs(tc-fc);
+  if(piece==='♙'){
+    if(fc===tc&&tr===fr-1&&!chessBoard[tr][tc])return true;
+    if(fc===tc&&fr===6&&tr===4&&!chessBoard[4][tc]&&!chessBoard[5][tc])return true;
+    if(dr===1&&dc===1&&tr===fr-1&&chessBoard[tr][tc]&&isB(chessBoard[tr][tc]))return true;
+    return false;
+  }
+  if(piece==='♖')return(fr===tr||fc===tc)&&pathClear(fr,fc,tr,tc);
+  if(piece==='♘')return(dr===2&&dc===1)||(dr===1&&dc===2);
+  if(piece==='♗')return dr===dc&&dr>0&&pathClear(fr,fc,tr,tc);
+  if(piece==='♕')return((fr===tr||fc===tc)||(dr===dc&&dr>0))&&pathClear(fr,fc,tr,tc);
+  if(piece==='♔')return dr<=1&&dc<=1;
+  return false;
+}
+function validB(fr,fc,tr,tc,piece){
+  if(fr===tr&&fc===tc)return false;
+  if(chessBoard[tr][tc]&&isB(chessBoard[tr][tc]))return false;
+  const dr=Math.abs(tr-fr),dc=Math.abs(tc-fc);
+  if(piece==='♟'){
+    if(fc===tc&&tr===fr+1&&!chessBoard[tr][tc])return true;
+    if(fc===tc&&fr===1&&tr===3&&!chessBoard[3][tc]&&!chessBoard[2][tc])return true;
+    if(dr===1&&dc===1&&tr===fr+1&&chessBoard[tr][tc]&&isW(chessBoard[tr][tc]))return true;
+    return false;
+  }
+  if(piece==='♜')return(fr===tr||fc===tc)&&pathClear(fr,fc,tr,tc);
+  if(piece==='♞')return(dr===2&&dc===1)||(dr===1&&dc===2);
+  if(piece==='♝')return dr===dc&&dr>0&&pathClear(fr,fc,tr,tc);
+  if(piece==='♛')return((fr===tr||fc===tc)||(dr===dc&&dr>0))&&pathClear(fr,fc,tr,tc);
+  if(piece==='♚')return dr<=1&&dc<=1;
+  return false;
+}
+function chessMove(r,c){
+  if(currentTurn!=='white')return;
+  const piece=chessBoard[r][c];
+  if(!selectedSquare){if(piece&&isW(piece)){selectedSquare={r,c};renderChessBoard();}return;}
+  if(piece&&isW(piece)){selectedSquare={r,c};renderChessBoard();return;}
+  const fr=selectedSquare.r,fc=selectedSquare.c,mp=chessBoard[fr][fc];
+  if(validW(fr,fc,r,c,mp)){
+    if(piece){
+      if(piece==='♚'){document.getElementById('gameStatus').textContent='🎉 CHECKMATE! ANDA MENANG!';setTimeout(()=>gameWon(800,true),500);return;}
+      capturedPieces.b++;
+    }
+    chessBoard[r][c]=mp; chessBoard[fr][fc]='';
+    // PROMOSI: pawn putih sampai row 0 → Queen
+    if(mp==='♙'&&r===0) chessBoard[r][c]='♕';
+    selectedSquare=null; currentTurn='black';
+    renderChessBoard();
+    document.getElementById('gameStatus').textContent='Catur – Giliran AI (Hitam)';
+    setTimeout(chessAiMove,480);
+  } else {selectedSquare=null;renderChessBoard();}
+}
+
+// AI Chess — lebih cerdas: scoring semua move, pilih terbaik
+// Prioritas: 1) tangkap raja (menang), 2) tangkap queen, 3) tangkap piece besar,
+// 4) lindungi king, 5) majukan pawn, 6) random terjaga dengan noise
+function chessAiMove(){
+  const moves=getAllBlackMoves();
+  if(!moves.length){currentTurn='white';renderChessBoard();document.getElementById('gameStatus').textContent='Catur – Giliran Anda (Putih)';return;}
+
+  const pieceVal={'♙':1,'♖':5,'♘':3,'♗':3,'♕':9,'♔':100};
+
+  let best=null,bestScore=-9999;
+  for(const m of moves){
+    let score=0;
+    const target=chessBoard[m.tr][m.tc];
+    // capture bonus
+    if(target) score+=(pieceVal[target]||1)*10;
+    // pawn advance
+    if(m.piece==='♟') score+=(m.tr+1)*0.5; // makin maju makin bagus
+    // pawn promotion bonus besar
+    if(m.piece==='♟'&&m.tr===7) score+=50;
+    // hindari taruh king di tengah (penalty)
+    if(m.piece==='♚') score-=3;
+    // jangan taruh di kotak yang bisa ditangkap (simple: cek apakah ada white piece yang bisa ke sana)
+    // — ini bikin AI lebih defensive sehingga pemain perlu lebih hati-hati
+    for(let wr=0;wr<8;wr++)for(let wc=0;wc<8;wc++){
+      const wp=chessBoard[wr][wc];
+      if(wp&&isW(wp)){
+        // simulasi setelah move
+        const orig=chessBoard[m.tr][m.tc];
+        chessBoard[m.tr][m.tc]=m.piece; chessBoard[m.fr][m.fc]='';
+        if(validW(wr,wc,m.tr,m.tc,wp)) score-=(pieceVal[m.piece]||1)*3; // penalti kalau bisa ditangkap
+        chessBoard[m.fr][m.fc]=m.piece; chessBoard[m.tr][m.tc]=orig;
+      }
+    }
+    // noise kecil
+    score+=Math.random()*0.6;
+    if(score>bestScore){bestScore=score;best=m;}
+  }
+
+  if(best){
+    const target=chessBoard[best.tr][best.tc];
+    if(target){
+      if(target==='♔'){document.getElementById('gameStatus').textContent='😔 AI MENANG! Raja Anda Tertangkap!';setTimeout(exitGame,1500);return;}
+      capturedPieces.w++;
+    }
+    chessBoard[best.tr][best.tc]=best.piece;
+    chessBoard[best.fr][best.fc]='';
+    // PROMOSI: pawn hitam sampai row 7 → Queen
+    if(best.piece==='♟'&&best.tr===7) chessBoard[best.tr][best.tc]='♛';
+  }
+  currentTurn='white'; renderChessBoard();
+  document.getElementById('gameStatus').textContent='Catur – Giliran Anda (Putih)';
+}
+function getAllBlackMoves(){
+  const res=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=chessBoard[r][c];
+    if(p&&isB(p)) for(let tr=0;tr<8;tr++)for(let tc=0;tc<8;tc++) if(validB(r,c,tr,tc,p)) res.push({fr:r,fc:c,tr,tc,piece:p});
+  }
+  return res;
+}
+
+// ─── START ─────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
